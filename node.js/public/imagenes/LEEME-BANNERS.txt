@@ -1,0 +1,28 @@
+BANNERS DE PORTADA - EL PIBE DE LOS CALCOS
+
+Ubicacion:
+public/imagenes/
+
+Nombres exactos:
+- banner-01.webp
+- banner-02.webp
+- banner-03.webp
+
+Reemplazá cada archivo por tu fotografía (mantené exactamente el nombre).
+Formato recomendado: WEBP o JPG convertido a WEBP, 1600 x 650 px como mínimo.
+Usá imágenes horizontales y dejá espacio libre a la izquierda para que se lean los textos.
+Las imágenes incluidas son copias provisorias del banner anterior: reemplazalas por tus propias fotos.
+
+TEXTOS DEL CARRUSEL:
+Abrí public/index.html y buscá:
+<section class="portada portada-carrusel" id="portadaCarrusel">
+
+Cada bloque <article class="portada-slide"> corresponde a una diapositiva.
+Podés cambiar libremente:
+- portada-etiqueta: frase pequeña superior.
+- h1: título grande (el texto dentro de <span> aparece rojo).
+- p: descripción.
+- el texto del enlace boton-portada: texto del botón.
+
+No cambies los nombres de clases ni los atributos data/aria.
+El carrusel avanza automáticamente cada 6 segundos. También tiene flechas y puntos de navegación.
