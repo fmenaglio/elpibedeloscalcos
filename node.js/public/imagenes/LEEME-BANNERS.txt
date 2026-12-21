@@ -1,0 +1,4 @@
+Carrusel de portada de El Pibe de los Calcos
+Se quitaron del carrusel las tres diapositivas de Sannti, Lavadero Los Hermanos y Veinticuatro'20.
+Se corrigieron las imágenes de HERM'S Racing, la gráfica Honda Tornado violeta y la frase 'No fue suerte, estamos bendecidos': se enderezaron para que los diseños se lean en horizontal y se prepararon en formato panorámico 16:9 sin fondos desenfocados ni recortes de los trabajos.
+El carrusel conserva 9 diapositivas y los indicadores se actualizaron para coincidir con ellas.
