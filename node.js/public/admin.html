@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración | ElpibedeloscalcosShop</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #111;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+        main { max-width: 1100px; margin: auto; }
+        h1 span { color: #e32636; }
+        .tabs { display:flex; flex-wrap:wrap; gap:8px; margin:20px 0; }
+        .tabs button { margin:0; }
+        .tabs button[aria-selected="true"] { background:#fff; color:#111; }
+        .vista-admin[hidden] { display:none; }
+        .buscador-admin { max-width:420px; margin:8px 0 16px; }
+        .fila-categoria { display:flex; justify-content:space-between; gap:12px; align-items:center; border-top:1px solid #444; padding:12px 0; }
+        .panel {
+            background: #1c1c1c;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        label { display: block; margin: 12px 0 6px; }
+        input, select {
+            width: 100%;
+            padding: 11px;
+            background: #101010;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 14px;
+            margin: 8px 5px 0 0;
+            border: 0;
+            border-radius: 5px;
+            background: #e32636;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background: #bd1928; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
+        .secundario { background: #444; }
+        .producto, .pedido {
+            border-top: 1px solid #444;
+            padding: 15px 0;
+        }
+        #mensaje { line-height: 1.5; }
+        a { color: #ff6875; }
+        .rejilla-pedidos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+        .tarjeta-pedido {
+            border: 1px solid #444;
+            border-left: 4px solid #e32636;
+            border-radius: 8px;
+            padding: 15px;
+            background: #151515;
+            min-width: 0;
+        }
+        .tarjeta-pedido h3 { margin: 0 0 10px; }
+        .estado { color: #ff6875; font-weight: bold; }
+        .detalle-pedido {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #444;
+            color: #ddd;
+        }
+        .detalle-pedido ul { padding-left: 20px; }
+        .acciones-pedido { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .acciones-pedido button { margin-right: 0; }
+        .nota { color: #bbb; font-size: 14px; }
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .panel { padding: 15px; }
+            .tabs { display:grid; grid-template-columns:1fr 1fr; }
+            .tabs button { width:100%; margin:0; }
+            input, select, button { max-width:100%; }
+            .acciones-pedido button { flex:1 1 100%; }
+        }
+    
+        :root { --rojo:#d92332; --negro:#111; }
+        body { background:#f3f4f6; color:#171717; font-family:Inter,Arial,sans-serif; padding:clamp(14px,3vw,34px); }
+        main { max-width:1180px; }
+        h1 { font-size:clamp(25px,4vw,36px); letter-spacing:-1px; }
+        h1 span { color:var(--rojo); }
+        main > p { margin-top:8px; }
+        main > p a { color:#c51f2c; font-weight:700; text-decoration:none; }
+        .panel { background:#fff; color:#171717; border:1px solid #e5e5e5; border-radius:12px; padding:clamp(17px,3vw,26px); margin:18px 0; box-shadow:0 8px 28px rgba(0,0,0,.045); }
+        .panel h2 { margin-bottom:14px; font-size:21px; }
+        label { color:#343434; font-size:13px; font-weight:750; }
+        input,select { background:#fff; color:#171717; border:1px solid #d8d8d8; border-radius:7px; padding:12px 13px; outline:none; }
+        input:focus,select:focus { border-color:var(--rojo); box-shadow:0 0 0 3px rgba(217,35,50,.1); }
+        button { background:var(--rojo); border-radius:6px; padding:11px 15px; }
+        button:hover { background:#b91d2a; }
+        .secundario { background:#262626; }
+        .secundario:hover { background:#444; }
+        .tabs { gap:9px; margin:22px 0; }
+        .tabs button { margin:0; }
+        .tabs button[aria-selected="true"] { background:#171717; color:#fff; box-shadow:inset 0 -3px 0 var(--rojo); }
+        .producto { border-top:1px solid #eee; padding:18px 0; }
+        .tarjeta-pedido { background:#fff; color:#171717; border:1px solid #e5e5e5; border-left:4px solid var(--rojo); border-radius:9px; box-shadow:0 5px 18px rgba(0,0,0,.04); }
+        .estado { color:#c51f2c; }
+        .nota { color:#777; font-size:12px; line-height:1.5; }
+        .selector-imagen { margin-top:8px; }
+        .vista-previa-imagen { display:grid; place-items:center; min-height:220px; max-width:520px; padding:14px; overflow:hidden; border:1.5px dashed #c9c9c9; border-radius:10px; background:linear-gradient(135deg,#fafafa,#f0f0f0); }
+        .vista-previa-imagen img { display:block; width:100%; max-height:340px; object-fit:contain; border-radius:6px; }
+        #placeholderImagen { display:flex; flex-direction:column; align-items:center; gap:8px; color:#666; text-align:center; }
+        #placeholderImagen span { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:#ececec; color:var(--rojo); font-size:30px; }
+        #placeholderImagen strong { color:#333; font-size:14px; }
+        #placeholderImagen small { color:#888; font-size:12px; }
+        .acciones-imagen { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+        .acciones-imagen button { width:auto; margin:0; }
+        .input-archivo-oculto { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+        .modal-camara { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:18px; background:rgba(0,0,0,.78); }
+        .modal-camara[hidden] { display:none; }
+        .contenido-camara { width:min(100%,620px); padding:18px; border-radius:12px; background:#fff; color:#171717; box-shadow:0 20px 70px rgba(0,0,0,.35); }
+        .cabecera-camara { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+        .cabecera-camara button { width:38px; height:38px; margin:0; padding:0; font-size:24px; }
+        #videoCamara { display:block; width:100%; max-height:60vh; border-radius:8px; background:#111; object-fit:contain; }
+        .contenido-camara > button { margin-top:12px; }
+        #estadoImagen { margin-top:9px; }
+        @media(max-width:600px) { .tabs { grid-template-columns:1fr 1fr; } .acciones-imagen button { flex:1 1 100%; } .vista-previa-imagen { min-height:180px; } }
+
+        .rejilla-estadisticas { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; margin:16px 0 24px; }
+        .estadistica { border:1px solid #e7e7e7; border-radius:10px; padding:15px; background:#fafafa; }
+        .estadistica strong { display:block; font-size:clamp(20px,3vw,27px); margin-top:7px; color:#c51f2c; }
+        .estadistica span { color:#666; font-size:13px; }
+        .grafico-ventas { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; align-items:end; min-height:190px; padding:15px 4px; border-bottom:1px solid #ddd; }
+        .barra-mes { display:flex; flex-direction:column; justify-content:end; align-items:center; gap:7px; height:170px; min-width:0; }
+        .barra-mes i { display:block; width:min(100%,42px); min-height:3px; background:#d92332; border-radius:6px 6px 0 0; }
+        .barra-mes small { font-size:11px; color:#666; text-align:center; }
+        .producto-vendido { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid #eee; }
+        .producto-pedido { display:flex; align-items:center; gap:10px; margin:9px 0; padding:8px; background:#f7f7f7; border-radius:8px; }
+        .producto-pedido img { width:76px; height:76px; object-fit:contain; border-radius:6px; background:white; border:1px solid #eee; }
+        .producto-pedido .sin-foto { width:76px; height:76px; display:grid; place-items:center; background:#eee; color:#777; border-radius:6px; font-size:12px; text-align:center; }
+        .eliminar-pedido { background:#555; }
+        @media(max-width:600px) { .grafico-ventas { gap:4px; } .barra-mes small { font-size:9px; } .producto-pedido img,.producto-pedido .sin-foto { width:66px;height:66px; } }
+</style>
+</head>
+<body>
+<main>
+    <h1>ElpibedeloscalcosShop <span>/ Administración</span></h1>
+    <p><a href="/">Volver a la tienda</a></p>
+
+    <section class="panel">
+        <h2>Acceso al panel</h2>
+        <p id="mensaje" role="status" aria-live="polite">Comprobando permisos...</p>
+        <form id="formLoginAdmin" hidden>
+            <label for="emailAdmin">Correo de administrador</label>
+            <input id="emailAdmin" type="email" autocomplete="username" required>
+            <label for="passwordAdmin">Contraseña</label>
+            <input id="passwordAdmin" type="password" autocomplete="current-password" required>
+            <button type="submit">Ingresar</button>
+        </form>
+        <button id="salir" class="secundario" hidden>Cerrar sesión</button>
+    </section>
+
+    <section id="zonaAdmin" hidden>
+        <nav class="tabs" aria-label="Secciones de administración">
+            <button type="button" data-vista="vistaPedidos" aria-selected="true">Pedidos</button>
+            <button type="button" data-vista="vistaEstadisticas" aria-selected="false">Estadísticas</button>
+            <button type="button" data-vista="vistaAgregar" aria-selected="false">Agregar producto</button>
+            <button type="button" data-vista="vistaProductos" aria-selected="false">Productos existentes</button>
+            <button type="button" data-vista="vistaCategorias" aria-selected="false">Categorías</button>
+        </nav>
+        <div id="vistaPedidos" class="vista-admin">
+        <section class="panel">
+            <h2>Pedidos recibidos</h2>
+            <button type="button" id="actualizarPedidos" class="secundario">Actualizar pedidos</button>
+            <button type="button" id="activarNotificaciones">Activar notificaciones en este celular</button>
+            <p class="nota" id="estadoNotificaciones">Activá los avisos para recibir una alerta cuando entre una compra.</p>
+            <p id="mensajePedidos" role="status" aria-live="polite"></p>
+            <div id="listaPedidos" class="rejilla-pedidos"></div>
+        </section>
+
+        </div>
+        <div id="vistaEstadisticas" class="vista-admin" hidden>
+            <section class="panel">
+                <h2>Estadísticas del negocio</h2>
+                <p class="nota">La facturación suma pedidos confirmados y entregados. Los cancelados no cuentan como ventas.</p>
+                <button type="button" id="actualizarEstadisticas" class="secundario">Actualizar estadísticas</button>
+                <p id="mensajeEstadisticas" role="status" aria-live="polite"></p>
+                <div id="tarjetasEstadisticas" class="rejilla-estadisticas"></div>
+                <h3>Ventas de los últimos 6 meses</h3><div id="graficoVentas" class="grafico-ventas"></div>
+                <h3>Productos más vendidos</h3><div id="productosMasVendidos"></div>
+            </section>
+        </div>
+        <div id="vistaAgregar" class="vista-admin" hidden>
+        <form id="formProducto" class="panel">
+            <h2 id="tituloForm">Agregar producto</h2>
+            <input type="hidden" id="id">
+
+            <label for="nombre">Nombre</label>
+            <input id="nombre" maxlength="100" required>
+
+            <label for="descripcion">Descripción</label>
+            <input id="descripcion" maxlength="255">
+
+            <label for="precio">Precio</label>
+            <input id="precio" type="number" min="0" step="0.01" required>
+
+            <label>Fotografía del producto</label>
+            <div class="selector-imagen">
+                <div class="vista-previa-imagen" id="vistaPreviaImagen">
+                    <img id="imagenPrevia" alt="Vista previa del producto" hidden>
+                    <div id="placeholderImagen"><span aria-hidden="true">＋</span><strong>Sin imagen seleccionada</strong><small>JPG, PNG o WEBP · Máximo 3 MB</small></div>
+                </div>
+                <div class="acciones-imagen">
+                    <button type="button" id="tomarFoto"><span aria-hidden="true">▣</span> Abrir cámara</button>
+                    <button type="button" id="elegirFoto" class="secundario"><span aria-hidden="true">▧</span> Elegir imagen</button>
+                    <button type="button" id="quitarFoto" class="secundario" hidden>Quitar imagen</button>
+                </div>
+                <input id="archivoCamara" class="input-archivo-oculto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+                <input id="archivoGaleria" class="input-archivo-oculto" type="file" accept="image/jpeg,image/png,image/webp">
+                <div id="modalCamara" class="modal-camara" hidden role="dialog" aria-modal="true" aria-label="Tomar fotografía del producto">
+                    <div class="contenido-camara">
+                        <div class="cabecera-camara"><strong>Tomar fotografía</strong><button type="button" id="cerrarCamara" class="secundario" aria-label="Cerrar cámara">×</button></div>
+                        <video id="videoCamara" autoplay playsinline muted></video>
+                        <p class="nota">Ubicá el producto dentro del cuadro y tomá la foto.</p>
+                        <button type="button" id="capturarFoto">Tomar foto</button>
+                    </div>
+                </div>
+                <input id="imagen" type="hidden" value="">
+                <p class="nota" id="estadoImagen" role="status" aria-live="polite">Podés tomar una foto desde el celular o elegir un archivo.</p>
+            </div>
+
+            <label for="categoriaProducto">Categoría</label>
+            <select id="categoriaProducto"><option value="">Sin categoría</option></select>
+
+            <button type="submit">Guardar producto</button>
+            <button type="button" class="secundario" id="cancelar">Cancelar edición</button>
+        </form>
+
+        </div>
+        <div id="vistaProductos" class="vista-admin" hidden>
+        <section class="panel">
+            <h2>Productos existentes</h2>
+            <label for="buscarProductoAdmin">Buscar producto</label>
+            <input class="buscador-admin" id="buscarProductoAdmin" type="search" placeholder="Nombre o descripción" autocomplete="off">
+            <div id="lista"></div>
+        </section>
+        </div>
+        <div id="vistaCategorias" class="vista-admin" hidden>
+        <section class="panel">
+            <h2>Administrar categorías</h2>
+            <form id="formCategoria">
+                <label for="nombreCategoria">Nombre de la categoría</label>
+                <input id="nombreCategoria" maxlength="60" required>
+                <button type="submit">Agregar categoría</button>
+            </form>
+            <p id="mensajeCategorias" role="status" aria-live="polite"></p>
+            <div id="listaCategorias"></div>
+        </section>
+        </div>
+    </section>
+</main>
+
+<script>
+const mensaje = document.getElementById('mensaje');
+const zonaAdmin = document.getElementById('zonaAdmin');
+const lista = document.getElementById('lista');
+const form = document.getElementById('formProducto');
+const listaPedidos = document.getElementById('listaPedidos');
+const mensajePedidos = document.getElementById('mensajePedidos');
+const formLoginAdmin = document.getElementById('formLoginAdmin');
+
+const estadosPedido = [
+    'pendiente',
+    'confirmado',
+    'entregado',
+    'cancelado'
+];
+
+let tokenCSRF = null;
+let productosAdmin = [];
+let categoriasAdmin = [];
+let imagenActual = '';
+let archivoImagenSeleccionado = null;
+
+const imagenPrevia = document.getElementById('imagenPrevia');
+const placeholderImagen = document.getElementById('placeholderImagen');
+const estadoImagen = document.getElementById('estadoImagen');
+const archivoCamara = document.getElementById('archivoCamara');
+const archivoGaleria = document.getElementById('archivoGaleria');
+
+function mostrarPreviaImagen(url) {
+    if (url) {
+        imagenPrevia.src = url;
+        imagenPrevia.hidden = false;
+        placeholderImagen.hidden = true;
+        document.getElementById('quitarFoto').hidden = false;
+    } else {
+        imagenPrevia.removeAttribute('src');
+        imagenPrevia.hidden = true;
+        placeholderImagen.hidden = false;
+        document.getElementById('quitarFoto').hidden = true;
+    }
+}
+
+function seleccionarArchivoImagen(archivo) {
+    if (!archivo) return;
+    const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!tiposPermitidos.includes(archivo.type)) {
+        estadoImagen.textContent = 'Formato no válido. Elegí una imagen JPG, PNG o WEBP.';
+        return;
+    }
+    if (archivo.size > 3 * 1024 * 1024) {
+        estadoImagen.textContent = 'La imagen supera los 3 MB. Elegí una más liviana.';
+        return;
+    }
+    archivoImagenSeleccionado = archivo;
+    const lector = new FileReader();
+    lector.onload = () => { mostrarPreviaImagen(String(lector.result)); estadoImagen.textContent = `Imagen lista: ${archivo.name}. Se subirá al guardar el producto.`; };
+    lector.onerror = () => { estadoImagen.textContent = 'No se pudo leer el archivo seleccionado.'; };
+    lector.readAsDataURL(archivo);
+}
+
+let flujoCamara = null;
+const modalCamara = document.getElementById('modalCamara');
+const videoCamara = document.getElementById('videoCamara');
+
+async function abrirCamara() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+        estadoImagen.textContent = 'Este navegador no permite abrir la cámara. Podés elegir una imagen desde tus archivos.';
+        archivoCamara.click();
+        return;
+    }
+    try {
+        flujoCamara = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' } }, audio:false });
+        videoCamara.srcObject = flujoCamara;
+        modalCamara.hidden = false;
+    } catch (error) {
+        estadoImagen.textContent = 'No se pudo acceder a la cámara. Revisá los permisos del navegador o elegí una imagen desde tus archivos.';
+    }
+}
+
+function cerrarCamara() {
+    if (flujoCamara) flujoCamara.getTracks().forEach(track => track.stop());
+    flujoCamara = null;
+    videoCamara.srcObject = null;
+    modalCamara.hidden = true;
+}
+
+document.getElementById('tomarFoto').addEventListener('click', abrirCamara);
+document.getElementById('elegirFoto').addEventListener('click', () => archivoGaleria.click());
+document.getElementById('cerrarCamara').addEventListener('click', cerrarCamara);
+modalCamara.addEventListener('click', evento => { if (evento.target === modalCamara) cerrarCamara(); });
+document.getElementById('capturarFoto').addEventListener('click', () => {
+    if (!videoCamara.videoWidth || !videoCamara.videoHeight) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = videoCamara.videoWidth; canvas.height = videoCamara.videoHeight;
+    canvas.getContext('2d').drawImage(videoCamara, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(blob => {
+        if (!blob) { estadoImagen.textContent = 'No se pudo capturar la fotografía.'; return; }
+        const archivo = new File([blob], `foto-producto-${Date.now()}.jpg`, { type:'image/jpeg' });
+        seleccionarArchivoImagen(archivo);
+        cerrarCamara();
+    }, 'image/jpeg', .88);
+});
+archivoCamara.addEventListener('change', () => { seleccionarArchivoImagen(archivoCamara.files[0]); archivoCamara.value = ''; });
+archivoGaleria.addEventListener('change', () => { seleccionarArchivoImagen(archivoGaleria.files[0]); archivoGaleria.value = ''; });
+window.addEventListener('beforeunload', () => { if (flujoCamara) flujoCamara.getTracks().forEach(track => track.stop()); });
+document.getElementById('quitarFoto').addEventListener('click', () => { archivoImagenSeleccionado = null; imagenActual = ''; document.getElementById('imagen').value = ''; mostrarPreviaImagen(''); estadoImagen.textContent = 'Se guardará el producto sin fotografía.'; });
+
+async function subirImagenProducto(archivo) {
+    const dataUrl = await new Promise((resolve, reject) => {
+        const lector = new FileReader(); lector.onload = () => resolve(lector.result); lector.onerror = () => reject(new Error('No se pudo leer la imagen.')); lector.readAsDataURL(archivo);
+    });
+    const resultado = await api('/api/admin/imagenes', { method:'POST', body:JSON.stringify({ nombre:archivo.name, tipo:archivo.type, contenido:String(dataUrl).split(',')[1] }) });
+    return resultado.url;
+}
+
+async function obtenerTokenCSRF() {
+    const respuesta = await fetch('/api/auth/csrf', {
+        credentials: 'same-origin',
+        cache: 'no-store'
+    });
+    if (!respuesta.ok) throw new Error('No se pudo iniciar la protección de seguridad.');
+    const datos = await respuesta.json();
+    tokenCSRF = datos.csrfToken;
+}
+
+async function api(url, opciones = {}) {
+    const metodo = (opciones.method || 'GET').toUpperCase();
+    const modificaDatos = !['GET', 'HEAD', 'OPTIONS'].includes(metodo);
+
+    if (modificaDatos && !tokenCSRF) await obtenerTokenCSRF();
+
+    const respuesta = await fetch(url, {
+        credentials: 'same-origin',
+        ...opciones,
+        headers: {
+            ...(opciones.body ? { 'Content-Type': 'application/json' } : {}),
+            ...(modificaDatos ? { 'X-CSRF-Token': tokenCSRF } : {}),
+            ...(opciones.headers || {})
+        }
+    });
+
+    const contenido = await respuesta.text();
+    let datos = {};
+
+    if (contenido) {
+        try {
+            datos = JSON.parse(contenido);
+        } catch {
+            throw new Error(`El servidor devolvió una respuesta inesperada (${respuesta.status}). Revisá la terminal de VS Code.`);
+        }
+    }
+
+    if (!respuesta.ok) {
+        throw new Error(datos.mensaje || 'Ocurrió un error.');
+    }
+
+    return datos;
+}
+
+function precioARS(valor) {
+    return Number(valor || 0).toLocaleString('es-AR', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+    });
+}
+
+function fechaLegible(valor) {
+    if (!valor) return 'Sin fecha';
+    const fecha = new Date(valor);
+    if (Number.isNaN(fecha.getTime())) return String(valor);
+    return fecha.toLocaleString('es-AR');
+}
+
+function numeroWhatsApp(telefono) {
+    let numero = String(telefono || '').replace(/\D/g, '');
+
+    // WhatsApp necesita el número internacional sin el signo +.
+    if (numero.startsWith('00')) numero = numero.slice(2);
+    if (numero.startsWith('0')) numero = numero.slice(1);
+
+    if (numero.startsWith('549')) return numero;
+    if (numero.startsWith('54')) return '549' + numero.slice(2);
+
+    // Para números argentinos ingresados con característica local.
+    return '549' + numero;
+}
+
+function abrirWhatsAppConfirmacion(pedido) {
+    const telefono = numeroWhatsApp(pedido.telefono);
+
+    if (telefono.length < 11) {
+        mensajePedidos.textContent = 'El teléfono del pedido no parece válido. Revisá el número antes de abrir WhatsApp.';
+        return;
+    }
+
+    const texto = `¡Hola ${pedido.cliente_nombre}! Te confirmamos tu pedido #${pedido.id} de ElpibedeloscalcosShop. El total es $${precioARS(pedido.total)}. Ahora coordinamos por este medio el envío o retiro. ¡Gracias por tu compra!`;
+    const url = `https://wa.me/${telefono}?text=${encodeURIComponent(texto)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+async function iniciar() {
+    try {
+        const sesion = await api('/api/auth/actual');
+
+        if (!sesion.usuario || sesion.usuario.rol !== 'admin') {
+            mensaje.textContent = 'Tu cuenta no tiene permisos de administrador.';
+            return;
+        }
+
+        mensaje.textContent = 'Sesión de administrador activa.';
+        document.getElementById('salir').hidden = false;
+        zonaAdmin.hidden = false;
+
+        await Promise.all([cargarCategorias(), cargarProductos(), cargarPedidos()]);
+    } catch (error) {
+        mensaje.textContent = 'Iniciá sesión con tu cuenta administradora de Supabase.';
+        formLoginAdmin.hidden = false;
+    }
+}
+
+formLoginAdmin.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    mensaje.textContent = 'Verificando credenciales...';
+    try {
+        await obtenerTokenCSRF();
+        const respuesta = await fetch('/api/auth/login', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': tokenCSRF },
+            body: JSON.stringify({
+                email: document.getElementById('emailAdmin').value.trim(),
+                password: document.getElementById('passwordAdmin').value
+            })
+        });
+        const datos = await respuesta.json();
+        if (!respuesta.ok) throw new Error(datos.mensaje || 'No se pudo iniciar sesión.');
+        await obtenerTokenCSRF(); // El login regenera la sesión y también el token CSRF.
+        if (datos.usuario?.rol !== 'admin') {
+            await fetch('/api/auth/logout', { method:'POST', credentials:'same-origin', headers:{'X-CSRF-Token':tokenCSRF} });
+            throw new Error('Esta cuenta no tiene permisos de administrador.');
+        }
+        formLoginAdmin.hidden = true;
+        await iniciar();
+    } catch (error) { mensaje.textContent = error.message; }
+});
+
+async function cargarProductos() {
+    try {
+        productosAdmin = await api('/api/admin/productos');
+        dibujarProductosAdmin();
+
+    } catch (error) {
+        mensaje.textContent = error.message;
+    }
+}
+
+function dibujarProductosAdmin() {
+    const busqueda = document.getElementById('buscarProductoAdmin').value.trim().toLocaleLowerCase('es');
+    const productos = productosAdmin.filter(p => `${p.nombre || ''} ${p.descripcion || ''}`.toLocaleLowerCase('es').includes(busqueda));
+    lista.replaceChildren();
+    if (!productos.length) {
+        lista.textContent = 'No se encontraron productos.';
+        return;
+    }
+    productos.forEach(p => {
+            const articulo = document.createElement('article');
+            articulo.className = 'producto';
+
+            const titulo = document.createElement('h3');
+            titulo.textContent = p.nombre;
+
+            if (p.imagen) {
+                const miniatura = document.createElement('img');
+                miniatura.src = p.imagen;
+                miniatura.alt = `Fotografía de ${p.nombre}`;
+                miniatura.loading = 'lazy';
+                miniatura.style.cssText = 'width:76px;height:76px;object-fit:contain;background:#f3f3f3;border-radius:8px;margin:0 0 10px;';
+                articulo.appendChild(miniatura);
+            }
+
+            const detalle = document.createElement('p');
+            detalle.textContent = `Precio: $${precioARS(p.precio)}`;
+
+            const editar = document.createElement('button');
+            editar.textContent = 'Editar';
+            editar.addEventListener('click', () => editarProducto(p));
+
+            const eliminar = document.createElement('button');
+            eliminar.textContent = 'Eliminar';
+            eliminar.className = 'secundario';
+            eliminar.addEventListener('click', () => eliminarProducto(p.id));
+
+            articulo.append(titulo, detalle, editar, eliminar);
+            lista.appendChild(articulo);
+        });
+}
+
+async function activarNotificacionesPush() {
+    const estado = document.getElementById('estadoNotificaciones');
+    const boton = document.getElementById('activarNotificaciones');
+    try {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+            throw new Error('Este navegador no admite notificaciones push. Probá con Chrome y agregá la tienda a la pantalla de inicio.');
+        }
+        const permiso = await Notification.requestPermission();
+        if (permiso !== 'granted') throw new Error('No se concedió permiso para mostrar notificaciones.');
+        const clave = await api('/api/admin/notificaciones/clave-publica');
+        const registro = await navigator.serviceWorker.register('/sw.js');
+        let suscripcion = await registro.pushManager.getSubscription();
+        if (!suscripcion) {
+            const claveBytes = Uint8Array.from(atob(clave.clavePublica.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+            suscripcion = await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: claveBytes });
+        }
+        const resultado = await api('/api/admin/notificaciones/suscripcion', { method:'POST', body:JSON.stringify({ suscripcion:suscripcion.toJSON() }) });
+        estado.textContent = resultado.mensaje;
+        boton.textContent = 'Notificaciones activadas';
+        boton.disabled = true;
+    } catch (error) { estado.textContent = error.message; }
+}
+
+async function cargarEstadisticas() {
+    const mensaje = document.getElementById('mensajeEstadisticas');
+    const tarjetas = document.getElementById('tarjetasEstadisticas');
+    const grafico = document.getElementById('graficoVentas');
+    const top = document.getElementById('productosMasVendidos');
+    mensaje.textContent = 'Calculando estadísticas...';
+    try {
+        const datos = await api('/api/admin/estadisticas');
+        const r = datos.resumen;
+        const items = [
+            ['Facturación confirmada', `$${precioARS(r.ventas_confirmadas)}`],
+            ['Pedidos totales', r.pedidos_totales],
+            ['Pendientes', r.pendientes],
+            ['Confirmados', r.confirmados],
+            ['Entregados', r.entregados],
+            ['Cancelados', r.cancelados],
+            ['Ticket promedio', `$${precioARS(r.ticket_promedio)}`]
+        ];
+        tarjetas.replaceChildren();
+        items.forEach(([etiqueta, valor]) => {
+            const caja = document.createElement('div'); caja.className = 'estadistica';
+            const nombre = document.createElement('span'); nombre.textContent = etiqueta;
+            const numero = document.createElement('strong'); numero.textContent = valor;
+            caja.append(nombre, numero); tarjetas.append(caja);
+        });
+        grafico.replaceChildren();
+        const meses = datos.mensuales || [];
+        const maximo = Math.max(1, ...meses.map(m => Number(m.ventas) || 0));
+        meses.forEach(m => {
+            const col = document.createElement('div'); col.className = 'barra-mes';
+            const valor = document.createElement('small'); valor.textContent = `$${precioARS(m.ventas)}`;
+            const barra = document.createElement('i'); barra.style.height = `${Math.max(3, (Number(m.ventas) / maximo) * 115)}px`;
+            const mes = document.createElement('small'); mes.textContent = m.mes;
+            const pedidos = document.createElement('small'); pedidos.textContent = `${m.pedidos} pedidos`;
+            col.append(valor, barra, mes, pedidos); grafico.append(col);
+        });
+        top.replaceChildren();
+        if (!datos.masVendidos?.length) top.textContent = 'Todavía no hay ventas confirmadas.';
+        else datos.masVendidos.forEach((p, i) => {
+            const fila = document.createElement('div'); fila.className = 'producto-vendido';
+            const nombre = document.createElement('strong'); nombre.textContent = `${i + 1}. ${p.nombre}`;
+            const unidades = document.createElement('span'); unidades.textContent = `${p.unidades} unidades · $${precioARS(p.importe)}`;
+            fila.append(nombre, unidades); top.append(fila);
+        });
+        mensaje.textContent = 'Estadísticas actualizadas.';
+    } catch (error) { mensaje.textContent = error.message; }
+}
+
+async function cargarPedidos() {
+    mensajePedidos.textContent = 'Cargando pedidos...';
+    listaPedidos.replaceChildren();
+
+    try {
+        const pedidos = await api('/api/admin/pedidos');
+
+        if (!pedidos.length) {
+            mensajePedidos.textContent = 'Todavía no hay pedidos registrados.';
+            return;
+        }
+
+        mensajePedidos.textContent = `Pedidos registrados: ${pedidos.length}`;
+
+        pedidos.forEach(pedido => {
+            const tarjeta = document.createElement('article');
+            tarjeta.className = 'tarjeta-pedido';
+
+            const titulo = document.createElement('h3');
+            titulo.textContent = `Pedido #${pedido.id}`;
+
+            const cliente = document.createElement('p');
+            cliente.textContent = `Cliente: ${pedido.cliente_nombre}`;
+
+            const filaCopiable = (etiqueta, valor) => {
+                const fila = document.createElement('div');
+                fila.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0';
+                const texto = document.createElement('span');
+                texto.textContent = `${etiqueta}: ${valor || '—'}`;
+                const copiar = document.createElement('button');
+                copiar.type = 'button'; copiar.className = 'secundario'; copiar.textContent = 'Copiar';
+                copiar.disabled = !valor;
+                copiar.addEventListener('click', async () => {
+                    try { await navigator.clipboard.writeText(String(valor)); copiar.textContent = 'Copiado'; setTimeout(() => copiar.textContent = 'Copiar', 1400); }
+                    catch { texto.textContent = `${etiqueta}: ${valor} (no se pudo copiar automáticamente)`; }
+                });
+                fila.append(texto, copiar); return fila;
+            };
+            const telefono = filaCopiable('WhatsApp', pedido.telefono);
+            const calle = filaCopiable('Calle y altura', pedido.domicilio);
+            const localidad = filaCopiable('Localidad', pedido.localidad);
+
+            const fecha = document.createElement('p');
+            fecha.textContent = `Fecha: ${fechaLegible(pedido.fecha)}`;
+
+            const total = document.createElement('p');
+            total.textContent = `Total: $${precioARS(pedido.total)}`;
+
+            const estado = document.createElement('p');
+            estado.className = 'estado';
+            estado.textContent = `Estado actual: ${pedido.estado}`;
+
+            const selector = document.createElement('select');
+            selector.setAttribute('aria-label', `Estado del pedido ${pedido.id}`);
+
+            estadosPedido.forEach(valor => {
+                const opcion = document.createElement('option');
+                opcion.value = valor;
+                opcion.textContent = valor;
+                opcion.selected = valor === pedido.estado;
+                selector.appendChild(opcion);
+            });
+
+            const guardarEstado = document.createElement('button');
+            guardarEstado.textContent = 'Guardar estado';
+            guardarEstado.addEventListener('click', async () => {
+                guardarEstado.disabled = true;
+                try {
+                    const resultado = await api(`/api/admin/pedidos/${pedido.id}/estado`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ estado: selector.value })
+                    });
+                    mensajePedidos.textContent = resultado.mensaje;
+                    await cargarPedidos();
+                } catch (error) {
+                    mensajePedidos.textContent = error.message;
+                } finally {
+                    guardarEstado.disabled = false;
+                }
+            });
+
+            const verDetalle = document.createElement('button');
+            verDetalle.className = 'secundario';
+            verDetalle.textContent = 'Ver productos';
+
+            const detalle = document.createElement('div');
+            detalle.className = 'detalle-pedido';
+            detalle.hidden = true;
+
+            verDetalle.addEventListener('click', async () => {
+                if (!detalle.hidden) {
+                    detalle.hidden = true;
+                    verDetalle.textContent = 'Ver productos';
+                    return;
+                }
+
+                detalle.hidden = false;
+                verDetalle.textContent = 'Ocultar productos';
+
+                if (detalle.dataset.cargado === 'si') return;
+
+                detalle.textContent = 'Cargando detalle...';
+                try {
+                    const resultado = await api(`/api/admin/pedidos/${pedido.id}`);
+                    detalle.replaceChildren();
+
+                    resultado.productos.forEach(item => {
+                        const fila = document.createElement('div'); fila.className = 'producto-pedido';
+                        if (item.imagen) { const img = document.createElement('img'); img.src = item.imagen; img.alt = item.nombre_producto; img.loading = 'lazy'; fila.appendChild(img); }
+                        else { const sinFoto = document.createElement('div'); sinFoto.className = 'sin-foto'; sinFoto.textContent = 'Sin foto'; fila.appendChild(sinFoto); }
+                        const datosProducto = document.createElement('div');
+                        const nombre = document.createElement('strong'); nombre.textContent = item.nombre_producto;
+                        const cantidad = document.createElement('p'); cantidad.textContent = `Cantidad: ${item.cantidad}`;
+                        const precio = document.createElement('b'); precio.textContent = `$${precioARS(item.subtotal)}`;
+                        datosProducto.append(nombre, cantidad, precio); fila.append(datosProducto); detalle.appendChild(fila);
+                    });
+                    detalle.dataset.cargado = 'si';
+                } catch (error) {
+                    detalle.textContent = error.message;
+                }
+            });
+
+            const acciones = document.createElement('div');
+            acciones.className = 'acciones-pedido';
+            acciones.append(guardarEstado, verDetalle);
+            const eliminar = document.createElement('button');
+            eliminar.type = 'button'; eliminar.className = 'eliminar-pedido'; eliminar.textContent = 'Eliminar pedido';
+            eliminar.addEventListener('click', async () => {
+                if (!confirm(`¿Seguro que querés eliminar el pedido #${pedido.id}? Esta acción no se puede deshacer.`)) return;
+                eliminar.disabled = true;
+                try { const resultado = await api(`/api/admin/pedidos/${pedido.id}`, { method:'DELETE' }); mensajePedidos.textContent = resultado.mensaje; await Promise.all([cargarPedidos(), cargarEstadisticas()]); }
+                catch (error) { mensajePedidos.textContent = error.message; eliminar.disabled = false; }
+            });
+            acciones.appendChild(eliminar);
+
+            if (pedido.estado === 'confirmado') {
+                const confirmarWhatsApp = document.createElement('button');
+                confirmarWhatsApp.textContent = 'Enviar confirmación por WhatsApp';
+                confirmarWhatsApp.className = 'secundario';
+                confirmarWhatsApp.addEventListener('click', () => {
+                    abrirWhatsAppConfirmacion(pedido);
+                });
+                acciones.appendChild(confirmarWhatsApp);
+            }
+
+            tarjeta.append(titulo, cliente, telefono, calle, localidad, fecha, total, estado, selector, acciones, detalle);
+            listaPedidos.appendChild(tarjeta);
+        });
+    } catch (error) {
+        mensajePedidos.textContent = error.message;
+    }
+}
+
+function editarProducto(p) {
+    document.getElementById('id').value = p.id;
+    document.getElementById('nombre').value = p.nombre;
+    document.getElementById('descripcion').value = p.descripcion || '';
+    document.getElementById('precio').value = p.precio;
+    imagenActual = p.imagen || '';
+    archivoImagenSeleccionado = null;
+    document.getElementById('imagen').value = imagenActual;
+    mostrarPreviaImagen(imagenActual);
+    estadoImagen.textContent = imagenActual ? 'Imagen actual del producto. Podés reemplazarla o quitarla.' : 'Este producto todavía no tiene fotografía.';
+    document.getElementById('categoriaProducto').value = p.categoria_id == null ? '' : String(p.categoria_id);
+    cambiarVista('vistaAgregar');
+    document.getElementById('tituloForm').textContent = 'Editar producto';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function limpiarFormulario() {
+    form.reset();
+    document.getElementById('id').value = '';
+    document.getElementById('tituloForm').textContent = 'Agregar producto';
+    imagenActual = '';
+    archivoImagenSeleccionado = null;
+    mostrarPreviaImagen('');
+    estadoImagen.textContent = 'Podés tomar una foto desde el celular o elegir un archivo.';
+}
+
+document.getElementById('cancelar').addEventListener('click', limpiarFormulario);
+
+form.addEventListener('submit', async evento => {
+    evento.preventDefault();
+
+    const id = document.getElementById('id').value;
+    const botonGuardar = form.querySelector('button[type="submit"]');
+    botonGuardar.disabled = true;
+    try {
+        if (archivoImagenSeleccionado) {
+            estadoImagen.textContent = 'Subiendo fotografía a Supabase Storage...';
+            imagenActual = await subirImagenProducto(archivoImagenSeleccionado);
+            document.getElementById('imagen').value = imagenActual;
+        }
+    } catch (error) {
+        mensaje.textContent = error.message;
+        botonGuardar.disabled = false;
+        return;
+    }
+    const datos = {
+        nombre: document.getElementById('nombre').value.trim(),
+        descripcion: document.getElementById('descripcion').value.trim(),
+        precio: document.getElementById('precio').value,
+        imagen: imagenActual || document.getElementById('imagen').value.trim(),
+        categoria_id: document.getElementById('categoriaProducto').value || null
+    };
+
+    try {
+        const resultado = await api(
+            id ? `/api/admin/productos/${id}` : '/api/admin/productos',
+            {
+                method: id ? 'PUT' : 'POST',
+                body: JSON.stringify(datos)
+            }
+        );
+
+        mensaje.textContent = resultado.mensaje;
+        limpiarFormulario();
+        await cargarProductos();
+    } catch (error) {
+        mensaje.textContent = error.message;
+    } finally {
+        botonGuardar.disabled = false;
+    }
+});
+
+async function eliminarProducto(id) {
+    if (!confirm('¿Seguro que querés eliminar este producto?')) return;
+
+    try {
+        const resultado = await api(`/api/admin/productos/${id}`, {
+            method: 'DELETE'
+        });
+
+        mensaje.textContent = resultado.mensaje;
+        await cargarProductos();
+    } catch (error) {
+        mensaje.textContent = error.message;
+    }
+}
+
+
+async function cargarCategorias() {
+    try {
+        categoriasAdmin = await api('/api/admin/categorias');
+        const select = document.getElementById('categoriaProducto');
+        const valorActual = select.value;
+        select.replaceChildren(new Option('Sin categoría', ''));
+        categoriasAdmin.forEach(c => select.add(new Option(c.nombre, String(c.id))));
+        select.value = valorActual;
+        const contenedor = document.getElementById('listaCategorias');
+        contenedor.replaceChildren();
+        categoriasAdmin.forEach(c => {
+            const fila = document.createElement('div');
+            fila.className = 'fila-categoria';
+            const nombre = document.createElement('strong');
+            nombre.textContent = `${c.nombre} (${c.cantidad_productos || 0} productos)`;
+            const acciones = document.createElement('div');
+            const editar = document.createElement('button');
+            editar.textContent = 'Editar';
+            editar.addEventListener('click', async () => {
+                const nuevo = prompt('Nuevo nombre de la categoría:', c.nombre);
+                if (nuevo === null || !nuevo.trim()) return;
+                try { await api(`/api/admin/categorias/${c.id}`, { method:'PUT', body:JSON.stringify({nombre:nuevo.trim()}) }); await cargarCategorias(); }
+                catch(e) { document.getElementById('mensajeCategorias').textContent = e.message; }
+            });
+            const eliminar = document.createElement('button');
+            eliminar.textContent = 'Eliminar'; eliminar.className = 'secundario';
+            eliminar.addEventListener('click', async () => {
+                if (!confirm(`¿Eliminar la categoría "${c.nombre}"? Los productos no se borrarán.`)) return;
+                try { await api(`/api/admin/categorias/${c.id}`, {method:'DELETE'}); await cargarCategorias(); await cargarProductos(); }
+                catch(e) { document.getElementById('mensajeCategorias').textContent = e.message; }
+            });
+            acciones.append(editar, eliminar); fila.append(nombre, acciones); contenedor.appendChild(fila);
+        });
+    } catch (error) { document.getElementById('mensajeCategorias').textContent = error.message; }
+}
+
+document.getElementById('formCategoria').addEventListener('submit', async e => {
+    e.preventDefault();
+    const nombre = document.getElementById('nombreCategoria').value.trim();
+    try {
+        const resultado = await api('/api/admin/categorias', {method:'POST', body:JSON.stringify({nombre})});
+        document.getElementById('mensajeCategorias').textContent = resultado.mensaje;
+        e.target.reset(); await cargarCategorias();
+    } catch(error) { document.getElementById('mensajeCategorias').textContent = error.message; }
+});
+
+function cambiarVista(id) {
+    document.querySelectorAll('.vista-admin').forEach(v => v.hidden = v.id !== id);
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.vista === id)));
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => cambiarVista(b.dataset.vista)));
+document.getElementById('buscarProductoAdmin').addEventListener('input', dibujarProductosAdmin);
+
+document.getElementById('actualizarPedidos').addEventListener('click', cargarPedidos);
+document.getElementById('activarNotificaciones').addEventListener('click', activarNotificacionesPush);
+document.getElementById('actualizarEstadisticas').addEventListener('click', cargarEstadisticas);
+document.querySelector('[data-vista="vistaEstadisticas"]').addEventListener('click', cargarEstadisticas);
+
+document.getElementById('salir').addEventListener('click', async () => {
+    try {
+        await api('/api/auth/logout', { method: 'POST' });
+        window.location.href = '/admin.html';
+    } catch (error) {
+        mensaje.textContent = error.message;
+    }
+});
+
+iniciar();
+</script>
+</body>
+</html>
