@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d92332">
+  <title>Detalle de tu pedido | El Pibe de los Calcos</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:#171717;font-family:Arial,Helvetica,sans-serif}.barra{background:#111;color:#fff;border-bottom:3px solid #d92332;padding:20px;text-align:center;font-weight:900;letter-spacing:1px}.barra span{color:#e52b3a}.contenedor{width:min(900px,calc(100% - 28px));margin:28px auto 48px}.panel{background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.06)}h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px}.sub{color:#666;margin:0 0 22px}.estado{display:inline-block;border-radius:30px;padding:7px 12px;background:#fff0f1;color:#bd1e2d;font-weight:800;text-transform:capitalize}.resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:20px 0 26px}.dato{background:#f7f7f7;border:1px solid #e8e8e8;border-radius:10px;padding:13px}.dato small{display:block;color:#777;margin-bottom:6px}.dato strong{font-size:17px}.productos{display:grid;gap:12px}.producto{display:flex;gap:16px;align-items:center;border:1px solid #e5e5e5;border-radius:12px;padding:12px}.producto img{width:100px;height:100px;object-fit:contain;background:#f6f6f6;border-radius:8px;flex:0 0 100px}.producto-info{min-width:0;display:grid;gap:6px}.producto-info strong{font-size:17px}.muted{color:#666;font-size:14px}.subtotal{color:#c92332;font-weight:900}.total{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #eee;margin-top:20px;padding-top:18px;font-size:22px;font-weight:900}.mensaje{padding:18px;border-radius:10px;background:#f7f7f7;color:#555}.pie{text-align:center;color:#777;font-size:13px;margin-top:20px}@media(max-width:520px){.panel{padding:18px 14px}.producto{gap:11px;padding:9px}.producto img{width:78px;height:78px;flex-basis:78px}.producto-info strong{font-size:15px}.resumen{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <header class="barra">EL PIBE <span>DE LOS CALCOS</span></header>
+  <main class="contenedor">
+    <section class="panel" aria-live="polite">
+      <div id="contenido"><p class="mensaje">Estamos cargando los datos de tu pedido...</p></div>
+    </section>
+    <p class="pie">El Pibe de los Calcos · Gracias por tu compra.</p>
+  </main>
+  <script>
+    const contenido = document.getElementById('contenido');
+    const formatoPrecio = valor => '$' + Number(valor || 0).toLocaleString('es-AR', {minimumFractionDigits:0, maximumFractionDigits:2});
+    const escapar = valor => String(valor ?? '');
+    function mostrarError(mensaje) {
+      const p = document.createElement('p'); p.className = 'mensaje'; p.textContent = mensaje; contenido.replaceChildren(p);
+    }
+    async function cargarPedido() {
+      const token = new URLSearchParams(location.search).get('token') || '';
+      if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return mostrarError('El enlace del pedido no es válido. Revisá que hayas copiado el enlace completo del WhatsApp.');
+      try {
+        const respuesta = await fetch(`/api/pedidos/compartido/${encodeURIComponent(token)}`, {cache:'no-store'});
+        const datos = await respuesta.json();
+        if (!respuesta.ok) throw new Error(datos.mensaje || 'No se pudo encontrar el pedido.');
+        const p = datos.pedido;
+        contenido.replaceChildren();
+        const titulo = document.createElement('h1'); titulo.textContent = `Tu pedido #${p.id}`;
+        const sub = document.createElement('p'); sub.className = 'sub'; sub.textContent = 'Acá podés consultar los productos que elegiste y el detalle de tu compra.';
+        const estado = document.createElement('span'); estado.className = 'estado'; estado.textContent = p.estado || 'pendiente';
+        const resumen = document.createElement('div'); resumen.className = 'resumen';
+        const fecha = p.fecha ? new Date(p.fecha).toLocaleString('es-AR') : 'No disponible';
+        for (const [label, value] of [['Número de pedido', `#${p.id}`], ['Fecha', fecha], ['Estado', p.estado || 'pendiente']]) {
+          const box = document.createElement('div'); box.className = 'dato'; const small = document.createElement('small'); small.textContent = label; const strong = document.createElement('strong'); strong.textContent = value; box.append(small,strong); resumen.append(box);
+        }
+        const tituloProductos = document.createElement('h2'); tituloProductos.textContent = `Productos (${(p.productos || []).length})`; tituloProductos.style.margin = '0 0 14px';
+        const lista = document.createElement('div'); lista.className = 'productos';
+        (p.productos || []).forEach(item => {
+          const card = document.createElement('article'); card.className = 'producto';
+          if (item.imagen) { const img = document.createElement('img'); img.src = item.imagen; img.alt = escapar(item.nombre_producto || 'Producto'); img.loading = 'lazy'; img.onerror = () => img.remove(); card.append(img); }
+          const info = document.createElement('div'); info.className = 'producto-info';
+          const nombre = document.createElement('strong'); nombre.textContent = item.nombre_producto || 'Producto';
+          const cantidad = document.createElement('span'); cantidad.className = 'muted'; cantidad.textContent = `Cantidad: ${Number(item.cantidad || 0)}`;
+          const unitario = document.createElement('span'); unitario.className = 'muted'; unitario.textContent = `Precio unitario: ${formatoPrecio(item.precio_unitario)}`;
+          const subtotal = document.createElement('span'); subtotal.className = 'subtotal'; subtotal.textContent = `Subtotal: ${formatoPrecio(item.subtotal)}`;
+          info.append(nombre,cantidad,unitario,subtotal); card.append(info); lista.append(card);
+        });
+        const total = document.createElement('div'); total.className = 'total'; const etiqueta = document.createElement('span'); etiqueta.textContent = 'Total'; const importe = document.createElement('span'); importe.textContent = formatoPrecio(p.total); total.append(etiqueta,importe);
+        contenido.append(titulo,sub,estado,resumen,tituloProductos,lista,total);
+      } catch (error) { mostrarError(error.message || 'No se pudo cargar el pedido.'); }
+    }
+    cargarPedido();
+  </script>
+</body>
+</html>
